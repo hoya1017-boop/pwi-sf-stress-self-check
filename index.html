@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PWI-SF 스트레스 자가진단</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Pretendard 웹폰트 -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+  
+  <!-- html2pdf.js (PDF 다운로드 지원) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Pretendard Variable"', 'Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            sage: {
+              50: '#F4F7F5',
+              100: '#E3EBE6',
+              200: '#C7D7CE',
+              300: '#A0BAA9',
+              400: '#6B9E91',
+              500: '#4F8A7B',
+              600: '#2F6F62',
+              700: '#24574D',
+            },
+            tealsoft: {
+              50: '#EFF7F6',
+              100: '#D8EBE9',
+              500: '#4F8A7B',
+              600: '#2F6F62',
+            },
+            warmbg: '#F4F7F5',
+            ink: '#1A2421',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #F4F7F5;
+      color: #1A2421;
+      font-size: 18px;
+      line-height: 1.65;
+      word-break: keep-all;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 부드러운 화면 전환 애니메이션 */
+    .fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide-next {
+      animation: slideNext 0.3s ease-out forwards;
+    }
+    @keyframes slideNext {
+      from { opacity: 0; transform: translateX(18px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .slide-prev {
+      animation: slidePrev 0.3s ease-out forwards;
+    }
+    @keyframes slidePrev {
+      from { opacity: 0; transform: translateX(-18px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* 선택지 터치 피드백 */
+    .option-card {
+      transition: all 0.18s ease;
+    }
+    .option-card:active {
+      transform: scale(0.985);
+    }
+
+    /* 게이지 바 애니메이션 */
+    .gauge-fill {
+      transition: width 1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* 비밀번호 오입력 흔들림(shake) 애니메이션 */
+    .shake {
+      animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+    }
+    @keyframes shake {
+      10%, 90% { transform: translateX(-4px); }
+      20%, 80% { transform: translateX(6px); }
+      30%, 50%, 70% { transform: translateX(-8px); }
+      40%, 60% { transform: translateX(8px); }
+    }
+
+    /* 인쇄 및 PDF 출력 최적화 스타일 */
+    @media print {
+      body {
+        background: #ffffff !important;
+        font-size: 13px !important;
+        line-height: 1.48 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-container {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+      }
+      .pdf-page-break {
+        break-before: page;
+        page-break-before: always;
+      }
+      .print-container .text-base,
+      .print-container .text-\[17px\],
+      .print-container .text-\[16\.5px\],
+      .print-container .text-lg {
+        font-size: 13px !important;
+        line-height: 1.48 !important;
+      }
+      .print-container .text-\[19px\],
+      .print-container .text-xl {
+        font-size: 15.5px !important;
+      }
+      .print-container .text-\[22px\] {
+        font-size: 18px !important;
+      }
+      .print-container .text-5xl,
+      .print-container .text-\[54px\] {
+        font-size: 38px !important;
+      }
+      .print-container .p-6 {
+        padding: 16px !important;
+      }
+      .print-container .p-4 {
+        padding: 12px !important;
+      }
+      .print-container.space-y-4 > :not([hidden]) ~ :not([hidden]) {
+        margin-top: 12px !important;
+      }
+      .page-break-inside-avoid {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+    }
+
+    /* html2pdf 캡처용 여백 및 폰트 크기 보정 (A4 3장 정확 분할 & 가독성 향상) */
+    .pdf-capturing .no-print {
+      display: none !important;
+    }
+    .pdf-capturing {
+      background: #ffffff !important;
+      color: #1A2421 !important;
+      font-size: 13px !important;
+      line-height: 1.48 !important;
+      width: 680px !important;
+      max-width: 680px !important;
+      padding: 10px 14px !important;
+      margin: 0 !important;
+      opacity: 1 !important;
+      transform: none !important;
+      animation: none !important;
+      box-sizing: border-box !important;
+    }
+    .pdf-capturing .pdf-page-break {
+      break-before: page !important;
+      page-break-before: always !important;
+      margin-top: 16px !important;
+    }
+    .pdf-capturing * {
+      animation: none !important;
+      transition: none !important;
+      opacity: 1 !important;
+    }
+    .pdf-capturing.space-y-4 > :not([hidden]) ~ :not([hidden]) {
+      margin-top: 12px !important;
+    }
+    .pdf-capturing .space-y-4 > :not([hidden]) ~ :not([hidden]),
+    .pdf-capturing .space-y-3\.5 > :not([hidden]) ~ :not([hidden]),
+    .pdf-capturing .space-y-3 > :not([hidden]) ~ :not([hidden]) {
+      margin-top: 10px !important;
+    }
+    .pdf-capturing .p-6 {
+      padding: 16px 18px !important;
+    }
+    .pdf-capturing .p-4 {
+      padding: 11px 14px !important;
+    }
+    .pdf-capturing .mb-4 {
+      margin-bottom: 11px !important;
+    }
+    .pdf-capturing .mb-5 {
+      margin-bottom: 13px !important;
+    }
+    .pdf-capturing .pb-4 {
+      padding-bottom: 11px !important;
+    }
+    .pdf-capturing .mt-6 {
+      margin-top: 13px !important;
+    }
+    .pdf-capturing .pt-5 {
+      padding-top: 13px !important;
+    }
+    .pdf-capturing .text-base,
+    .pdf-capturing .text-\[16\.5px\],
+    .pdf-capturing .text-\[17px\],
+    .pdf-capturing .text-lg {
+      font-size: 13px !important;
+      line-height: 1.5 !important;
+    }
+    .pdf-capturing .text-\[16px\],
+    .pdf-capturing .text-\[15px\] {
+      font-size: 12.2px !important;
+      line-height: 1.45 !important;
+    }
+    .pdf-capturing .text-\[18px\],
+    .pdf-capturing .text-\[19px\],
+    .pdf-capturing .text-xl {
+      font-size: 15.5px !important;
+      line-height: 1.4 !important;
+    }
+    .pdf-capturing .text-\[20px\],
+    .pdf-capturing .text-\[22px\] {
+      font-size: 18px !important;
+      line-height: 1.35 !important;
+    }
+    .pdf-capturing .text-5xl,
+    .pdf-capturing .text-\[54px\] {
+      font-size: 38px !important;
+    }
+    .pdf-capturing .shadow-sm,
+    .pdf-capturing .shadow-md,
+    .pdf-capturing .shadow-lg {
+      box-shadow: none !important;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col items-center">
+
+  <!-- 카카오톡 인앱 브라우저 접속 시 외부 브라우저 열기 안내 배너 -->
+  <div id="kakao-banner" class="hidden w-full bg-amber-50 border-b border-amber-200 px-4 py-3 text-amber-900 text-sm no-print">
+    <div class="max-w-lg mx-auto flex items-center justify-between gap-3">
+      <p class="leading-snug font-medium">
+        카카오톡으로 열으셨나요? PDF 저장이 잘 안 될 때는 우측 메뉴(⋮)에서 <strong>다른 브라우저로 열기</strong>를 눌러주세요.
+      </p>
+      <button id="btn-close-kakao" type="button" class="shrink-0 p-1.5 rounded-lg hover:bg-amber-100 text-amber-700 font-bold" aria-label="배너 닫기">✕</button>
+    </div>
+  </div>
+
+  <!-- 메인 컨테이너 -->
+  <main class="w-full max-w-lg px-4 py-5 sm:py-7 flex-1 flex flex-col">
+
+    <!-- 상단 미니 헤더 -->
+    <header class="flex items-center justify-between mb-3 px-1 no-print">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-sage-500"></span>
+        <span class="text-sm font-bold text-sage-700 tracking-tight">PWI-SF 스트레스 자가진단</span>
+      </div>
+      <span id="header-date" class="text-sm font-medium text-slate-500"></span>
+    </header>
+
+    <!-- ===================================== -->
+    <!-- 1. 시작 화면 (no-print) -->
+    <!-- ===================================== -->
+    <section id="screen-intro" class="fade-in mt-2 flex flex-col gap-5 no-print">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-sage-100">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sage-50 text-sage-700 text-sm font-bold mb-4 border border-sage-100">
+          <span>사회심리적 건강측정 단축형</span>
+        </div>
+
+        <h1 class="text-[28px] sm:text-[32px] font-extrabold text-ink leading-[1.3] tracking-tight">
+          나의 스트레스 상태,<br/>지금 확인해 보세요
+        </h1>
+        <p class="mt-3 text-[17px] text-slate-600 leading-relaxed">
+          최근 몇 주 동안의 몸과 마음 상태를 점검하고, 나에게 맞는 회복 방법과 PDF 리포트를 받아볼 수 있습니다.
+        </p>
+
+        <!-- 검사 안내 요약 -->
+        <div class="mt-5 grid grid-cols-2 gap-3 text-center">
+          <div class="p-3.5 rounded-2xl bg-warmbg border border-sage-100">
+            <div class="text-[13px] font-semibold text-slate-500">검사 문항</div>
+            <div class="text-[18px] font-extrabold text-sage-700 mt-0.5">총 18문항</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-warmbg border border-sage-100">
+            <div class="text-[13px] font-semibold text-slate-500">소요 시간</div>
+            <div class="text-[18px] font-extrabold text-sage-700 mt-0.5">약 2~3분</div>
+          </div>
+        </div>
+
+        <!-- 이름 입력 (선택) -->
+        <div class="mt-6">
+          <label for="user-name" class="block text-[16px] font-bold text-ink mb-2">
+            이름 또는 닉네임 <span class="text-slate-400 font-medium text-sm">(선택, PDF 리포트 표기용)</span>
+          </label>
+          <input
+            type="text"
+            id="user-name"
+            maxlength="20"
+            placeholder="예: 홍길동"
+            class="w-full h-[58px] px-4 rounded-2xl border-2 border-slate-200 bg-slate-50/70 text-[18px] font-semibold text-ink placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sage-400 focus:border-sage-500 transition"
+          />
+          <p class="mt-2 text-[14px] text-slate-500">
+            검사일: <span id="intro-date" class="font-semibold text-slate-600"></span>
+          </p>
+        </div>
+
+        <!-- 시작 버튼 -->
+        <button 
+          id="btn-start"
+          class="mt-6 w-full min-h-[64px] py-4 rounded-2xl bg-sage-600 hover:bg-sage-700 active:scale-[0.99] text-white font-bold text-xl shadow-md shadow-sage-600/20 transition flex items-center justify-center gap-2"
+        >
+          진단 시작하기
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+          </svg>
+        </button>
+
+        <!-- 출처 안내 -->
+        <p class="mt-5 text-[11px] text-slate-400 text-center leading-relaxed">
+          출처: 장세진(Chang, 1993)이 GHQ-60(General Health Questionnaires)을 기초로<br/>
+          우리나라 실정에 맞게 수정·보완한 PWI 단축형 척도(PWI-SF)
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================================== -->
+    <!-- 1-2. 비밀번호 인증 화면 (no-print) -->
+    <!-- ===================================== -->
+    <section id="screen-password" class="hidden fade-in mt-3 flex flex-col gap-5 no-print">
+      <div id="password-card" class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-sage-100">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-sage-50 border border-sage-100 flex items-center justify-center text-sage-600 mb-4">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+          </svg>
+        </div>
+
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 text-center leading-tight">
+          교육생 비밀번호 입력
+        </h2>
+        <p class="mt-2.5 text-base sm:text-lg text-slate-500 text-center leading-relaxed">
+          검사를 시작하려면 안내받으신<br/>비밀번호 4자리를 입력해 주세요.
+        </p>
+
+        <!-- 비밀번호 입력창 -->
+        <div class="mt-6">
+          <div class="relative">
+            <input
+              type="password"
+              id="password-input"
+              inputmode="numeric"
+              maxlength="10"
+              autocomplete="off"
+              placeholder="••••"
+              class="w-full h-[64px] px-14 rounded-2xl border-2 border-slate-200 bg-slate-50/70 text-center text-2xl font-bold tracking-[0.35em] text-slate-800 placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-sage-400 focus:border-sage-500 transition"
+            />
+            <button
+              type="button"
+              id="btn-toggle-password"
+              aria-label="비밀번호 보기"
+              class="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-xl flex items-center justify-center text-slate-400 hover:text-sage-600 hover:bg-sage-50 transition"
+            >
+              <!-- 눈 아이콘 (보기) -->
+              <svg id="icon-eye-open" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+              </svg>
+              <!-- 눈 가림 아이콘 (숨기기) -->
+              <svg id="icon-eye-closed" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
+              </svg>
+            </button>
+          </div>
+          <!-- 오입력 안내 문구 -->
+          <p id="password-error" class="hidden mt-3 text-center text-[15px] font-semibold text-rose-600">
+            비밀번호가 올바르지 않습니다. 다시 입력해 주세요.
+          </p>
+        </div>
+
+        <!-- 확인 / 검사 시작하기 버튼 -->
+        <button
+          type="button"
+          id="btn-password-submit"
+          class="mt-6 w-full min-h-[64px] py-4 rounded-2xl bg-sage-600 hover:bg-sage-700 active:scale-[0.99] text-white font-bold text-xl shadow-md shadow-sage-600/20 transition flex items-center justify-center gap-2"
+        >
+          확인 · 검사 시작하기
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+          </svg>
+        </button>
+
+        <!-- 이전 화면으로 돌아가기 -->
+        <button
+          type="button"
+          id="btn-password-back"
+          class="mt-3 w-full py-3.5 rounded-2xl text-slate-500 hover:text-slate-700 hover:bg-slate-50 font-semibold text-base transition"
+        >
+          처음으로 돌아가기
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================== -->
+    <!-- 2. 문항 응답 화면 -->
+    <!-- ===================================== -->
+    <section id="screen-quiz" class="hidden mt-3 flex-1 flex flex-col">
+      <!-- 상단 진행률 바 -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-sage-100 mb-4">
+        <div class="flex items-center justify-between text-[17px] font-bold mb-2.5">
+          <span class="text-sage-700">검사 진행률</span>
+          <span id="quiz-progress-text" class="text-ink">1 / 18</span>
+        </div>
+        <div class="w-full h-3.5 bg-sage-100 rounded-full overflow-hidden">
+          <div id="quiz-progress-bar" class="h-full bg-sage-500 rounded-full transition-all duration-300" style="width: 5.5%;"></div>
+        </div>
+      </div>
+
+      <!-- 문항 카드 -->
+      <div id="question-card" class="bg-white rounded-3xl p-6 sm:p-7 shadow-sm border border-sage-100 flex-1 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <span id="question-number-badge" class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-tealsoft-50 text-tealsoft-600 text-[16px] font-extrabold">
+              Q1
+            </span>
+            <span id="question-type-badge" class="text-[15px] text-slate-500 font-medium">
+              최근 몇 주 기준
+            </span>
+          </div>
+
+          <h2 id="question-text" class="text-[23px] sm:text-[25px] font-bold text-ink leading-[1.45] min-h-[5.5rem] break-keep">
+            현재 매우 편안하며 건강하다고 느낀다.
+          </h2>
+        </div>
+
+        <!-- 4개 선택지 (큰 터치 영역: 최소 높이 66px, gap 14px) -->
+        <div id="options-container" class="mt-7 flex flex-col gap-[14px]">
+          <!-- JS로 동적 생성 -->
+        </div>
+
+        <!-- 하단 네비게이션 -->
+        <div class="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between">
+          <button 
+            id="btn-prev" 
+            class="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl text-[17px] font-bold text-slate-600 hover:text-ink hover:bg-slate-100 transition disabled:opacity-30 disabled:pointer-events-none"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+            </svg>
+            이전
+          </button>
+
+          <span id="quiz-footer-status" class="text-[16px] font-semibold text-slate-500">
+            1 / 18 문항
+          </span>
+
+          <button 
+            id="btn-next-manual" 
+            class="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl text-[17px] font-bold text-sage-600 hover:bg-sage-50 transition opacity-0 pointer-events-none"
+          >
+            다음
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================== -->
+    <!-- 3. 결과 및 솔루션 화면 (PDF 출력 대상) -->
+    <!-- ===================================== -->
+    <section id="screen-result" class="hidden fade-in mt-2 space-y-5">
+
+      <!-- PDF 캡처 영역 래퍼 -->
+      <div id="pdf-report-area" class="print-container space-y-4 bg-warmbg p-1 sm:p-2 rounded-3xl">
+
+        <!-- 리포트 헤더 & 총점 카드 -->
+        <div class="bg-white rounded-3xl p-6 shadow-sm border border-sage-100 page-break-inside-avoid">
+          <div class="flex items-start justify-between border-b border-slate-100 pb-4 mb-5 gap-2">
+            <div>
+              <span class="text-[13px] font-bold text-sage-600 tracking-wider uppercase">PWI-SF Stress Report</span>
+              <h2 class="text-[22px] font-extrabold text-ink mt-0.5 leading-snug">스트레스 자가진단 결과</h2>
+            </div>
+            <div class="text-right text-[15px] text-slate-600 leading-relaxed shrink-0">
+              <div><span class="text-slate-400">이름:</span> <strong id="res-user-name" class="text-ink">교육생</strong></div>
+              <div><span class="text-slate-400">검사일:</span> <span id="res-date" class="font-semibold text-slate-700"></span></div>
+            </div>
+          </div>
+
+          <!-- 총점 및 상태 배지 -->
+          <div class="flex flex-col items-center text-center py-2">
+            <div id="res-badge" class="inline-flex items-center gap-2 px-5 py-2 rounded-full text-[20px] font-extrabold mb-3.5">
+              <!-- JS 주입 -->
+            </div>
+            <div class="flex items-baseline gap-2">
+              <span id="res-total-score" class="text-[54px] font-extrabold tracking-tight text-ink leading-none">0</span>
+              <span class="text-[22px] font-bold text-slate-400">/ 54점</span>
+            </div>
+            <p id="res-summary-line" class="mt-3.5 text-[17px] text-slate-700 leading-relaxed max-w-md">
+              <!-- JS 주입 -->
+            </p>
+          </div>
+
+          <!-- 출처 기준점 구간 막대 -->
+          <div class="mt-6 pt-5 border-t border-slate-100">
+            <div class="flex justify-between text-[15px] font-bold text-slate-600 mb-2">
+              <span>기준점 구간 비교</span>
+              <span class="text-slate-500 font-medium text-[14px]">높을수록 스트레스 높음</span>
+            </div>
+            <!-- 3구간 프로그레스 바 (0~8: 16%, 9~26: 34%, 27~54: 50%) -->
+            <div class="relative w-full h-5 rounded-full overflow-hidden flex bg-slate-100">
+              <div class="h-full bg-emerald-400" style="width: 16.6%;" title="건강군 (0~8점)"></div>
+              <div class="h-full bg-amber-400" style="width: 33.4%;" title="잠재적 스트레스군 (9~26점)"></div>
+              <div class="h-full bg-rose-400" style="width: 50%;" title="고위험군 (27~54점)"></div>
+              <!-- 현재 위치 마커 -->
+              <div id="score-marker" class="absolute top-0 bottom-0 w-1.5 bg-slate-900 shadow ring-2 ring-white transition-all duration-700" style="left: 0%;"></div>
+            </div>
+            <div class="grid grid-cols-3 text-[13.5px] mt-2.5 text-center leading-tight">
+              <div class="text-left">
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 mr-1"></span>
+                <strong class="text-ink">건강군</strong>
+                <div class="text-slate-500 pl-3.5 mt-0.5">0~8점</div>
+              </div>
+              <div class="text-center">
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400 mr-1"></span>
+                <strong class="text-ink">잠재적</strong>
+                <div class="text-slate-500 mt-0.5">9~26점</div>
+              </div>
+              <div class="text-right">
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-rose-400 mr-1"></span>
+                <strong class="text-ink">고위험군</strong>
+                <div class="text-slate-500 mt-0.5">27~54점</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 영역별 세부 점수 요약 -->
+        <div class="bg-white rounded-3xl p-6 shadow-sm border border-sage-100 page-break-inside-avoid">
+          <h3 class="text-[19px] font-bold text-ink mb-4 flex items-center gap-2">
+            <span class="w-2 h-5 rounded-full bg-tealsoft-500"></span>
+            영역별 세부 스트레스 지수
+          </h3>
+          <div class="space-y-4">
+            <!-- 부정적 증상 영역 (역채점 7문항, 0~21점) -->
+            <div>
+              <div class="flex justify-between text-[16px] mb-1.5 gap-2">
+                <span class="font-bold text-ink">수면 · 피로 · 정서 불안 <span class="text-slate-500 font-medium text-[14px]">(7문항)</span></span>
+                <span class="font-extrabold text-ink shrink-0"><span id="sub-neg-score">0</span> <span class="text-slate-400 font-medium">/ 21점</span></span>
+              </div>
+              <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                <div id="sub-neg-bar" class="h-full bg-tealsoft-500 rounded-full gauge-fill" style="width: 0%;"></div>
+              </div>
+              <p class="text-[15px] text-slate-600 mt-1.5 leading-snug">수면의 질, 만성 피로, 불안·우울, 예민함 등 신체·정서적 소진 정도</p>
+            </div>
+            <!-- 긍정적 자아/생활 만족 영역 (일반 11문항, 0~33점) -->
+            <div>
+              <div class="flex justify-between text-[16px] mb-1.5 gap-2">
+                <span class="font-bold text-ink">자아효능감 · 생활 만족 저하 <span class="text-slate-500 font-medium text-[14px]">(11문항)</span></span>
+                <span class="font-extrabold text-ink shrink-0"><span id="sub-pos-score">0</span> <span class="text-slate-400 font-medium">/ 33점</span></span>
+              </div>
+              <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                <div id="sub-pos-bar" class="h-full bg-sage-500 rounded-full gauge-fill" style="width: 0%;"></div>
+              </div>
+              <p class="text-[15px] text-slate-600 mt-1.5 leading-snug">일상 몰입, 문제 해결 자신감, 행복감·삶의 가치 저하 정도</p>
+            </div>
+          </div>
+
+          <!-- 영역별 세부 스트레스 지수 해석 설명 (교육생 이해용) -->
+          <div class="mt-5 pt-4 border-t border-slate-100 space-y-2.5">
+            <h4 class="text-[16px] font-bold text-sage-700">영역별 스트레스 지수 설명</h4>
+            <div class="p-3.5 rounded-2xl bg-warmbg border border-sage-100 text-[15px] text-ink leading-relaxed">
+              <strong class="text-tealsoft-600">• 수면 · 피로 · 정서 불안 (0~21점):</strong>
+              잠을 자도 개운하지 않거나 쉽게 피곤하고, 밤에 불안하거나 예민해지는 등 <strong>몸과 감정이 지쳐 보내는 경고 신호</strong>입니다. 점수가 높을수록(11점 이상 주의) 수면 휴식과 긴장 완화가 우선 필요합니다.
+            </div>
+            <div class="p-3.5 rounded-2xl bg-warmbg border border-sage-100 text-[15px] text-ink leading-relaxed">
+              <strong class="text-sage-700">• 자아효능감 · 생활 만족 저하 (0~33점):</strong>
+              일상에 대한 의욕, 문제를 해결할 수 있다는 자신감, 행복감과 삶의 만족도가 얼마나 떨어졌는지 보여줍니다. 점수가 높을수록(17점 이상 주의) <strong>마음의 에너지가 낮아진 상태</strong>로 작은 성취감 회복과 주변의 지지가 도움이 됩니다.
+            </div>
+          </div>
+        </div>
+
+        <!-- PWI-SF 척도의 의미 안내 -->
+        <div class="bg-sage-50 rounded-3xl p-6 border border-sage-200/70 page-break-inside-avoid">
+          <h3 class="text-[18px] font-bold text-sage-700 mb-2 flex items-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            PWI-SF 척도의 의미
+          </h3>
+          <p class="text-[16.5px] text-ink leading-relaxed">
+            우리의 몸과 마음은 긴밀하게 연결되어 있어, 정신적 스트레스가 수면장애·피로 같은 <strong>육체적 증상</strong>으로 나타나기도 합니다. 
+            PWI-SF는 심리적 어려움과 신체적 반응을 함께 점검하는 신뢰도 높은 도구입니다. 
+            오늘 결과를 기준으로 생활 습관을 조율하고, <strong>3개월 후 다시 한 번 재점검</strong>하여 자신의 변화를 확인해 보세요.
+          </p>
+        </div>
+
+        <!-- [2페이지 시작: 맞춤조언] -->
+        <div class="pdf-page-break bg-white rounded-3xl p-6 shadow-sm border border-sage-100 page-break-inside-avoid">
+          <div class="flex items-center justify-between mb-4 gap-2">
+            <h3 class="text-[19px] font-bold text-ink flex items-center gap-2">
+              <span class="w-2 h-5 rounded-full bg-sage-600"></span>
+              나를 위한 맞춤조언
+            </h3>
+            <span id="advice-level-tag" class="text-[14px] font-bold px-3 py-1 rounded-full shrink-0"></span>
+          </div>
+          <ul id="custom-advice-list" class="space-y-3 text-[16.5px] text-ink leading-relaxed">
+            <!-- JS 동적 주입 -->
+          </ul>
+        </div>
+
+        <!-- [공통조언] -->
+        <div class="bg-white rounded-3xl p-6 shadow-sm border border-sage-100 page-break-inside-avoid">
+          <h3 class="text-[19px] font-bold text-ink mb-4 flex items-center gap-2">
+            <span class="w-2 h-5 rounded-full bg-tealsoft-500"></span>
+            스트레스 관리 핵심 원칙 (공통조언)
+          </h3>
+          <div class="grid grid-cols-1 gap-3 text-[16.5px] text-ink leading-relaxed">
+            <div class="p-4 rounded-2xl bg-warmbg border border-sage-100">
+              <strong class="text-sage-700 block mb-1 text-[17px]">1. 호흡과 즉각 이완</strong>
+              긴장될 때는 4초간 코로 깊게 마시고, 6초간 입으로 천천히 내쉬는 복식호흡을 3회 반복해 교감신경의 흥분을 낮춰 주세요.
+            </div>
+            <div class="p-4 rounded-2xl bg-warmbg border border-sage-100">
+              <strong class="text-sage-700 block mb-1 text-[17px]">2. 수면 위생 지키기</strong>
+              기상 시간을 일정하게 유지하고, 취침 1시간 전에는 스마트폰·자극적인 뉴스를 멀리해 뇌가 충분히 쉴 수 있는 신호를 주세요.
+            </div>
+            <div class="p-4 rounded-2xl bg-warmbg border border-sage-100">
+              <strong class="text-sage-700 block mb-1 text-[17px]">3. 감정 표현과 건강한 경계 설정</strong>
+              힘든 일을 혼자 삼키지 말고 신뢰할 수 있는 사람에게 짧게라도 나누세요. 무리한 부탁에는 "지금은 어렵다"고 부드럽게 선을 긋는 연습이 필요합니다.
+            </div>
+            <div class="p-4 rounded-2xl bg-warmbg border border-sage-100">
+              <strong class="text-sage-700 block mb-1 text-[17px]">4. 규칙적인 가벼운 신체 활동</strong>
+              고강도 운동이 아니어도 괜찮습니다. 매일 20분 햇볕을 쬐며 걷는 것만으로도 스트레스 호르몬 조절과 기분 전환에 큰 도움이 됩니다.
+            </div>
+            <div class="p-4 rounded-2xl bg-warmbg border border-sage-100">
+              <strong class="text-sage-700 block mb-1 text-[17px]">5. 3개월 후 재점검</strong>
+              스트레스 관리는 단거리 경주가 아닌 꾸준한 돌봄입니다. 3개월 뒤 이 검사를 다시 진행해 나에게 잘 맞는 회복 습관을 찾아보세요.
+            </div>
+          </div>
+        </div>
+
+        <!-- [3페이지 시작: 쉽게 할 수 있는 취미나 활동] -->
+        <div class="pdf-page-break bg-white rounded-3xl p-6 shadow-sm border border-sage-100 page-break-inside-avoid">
+          <h3 class="text-[19px] font-bold text-ink mb-4 flex items-center gap-2">
+            <span class="w-2 h-5 rounded-full bg-sage-500"></span>
+            쉽게 할 수 있는 취미 · 회복 활동
+          </h3>
+          <div class="grid grid-cols-1 gap-3.5 text-[16.5px] leading-relaxed">
+            <div class="p-4 rounded-2xl bg-sage-50 border border-sage-200/70">
+              <div class="font-bold text-sage-700 mb-1.5 text-[17px]">⏱ 5~10분 즉각 이완</div>
+              <ul class="space-y-1.5 text-ink list-disc list-inside">
+                <li>4-7-8 호흡법 또는 눈 감고 멍때리기</li>
+                <li>어깨·목·손목 3분 스트레칭</li>
+                <li>따뜻한 허브티(캐모마일·루이보스) 마시기</li>
+              </ul>
+            </div>
+            <div class="p-4 rounded-2xl bg-tealsoft-50 border border-tealsoft-100">
+              <div class="font-bold text-tealsoft-600 mb-1.5 text-[17px]">🚶 가벼운 몸 움직임 · 산책</div>
+              <ul class="space-y-1.5 text-ink list-disc list-inside">
+                <li>점심시간 15분 햇볕 산책(휴대폰 주머니에)</li>
+                <li>동네 공원이나 천변 천천히 걷기</li>
+                <li>자기 전 5분 가벼운 요가·폼롤러</li>
+              </ul>
+            </div>
+            <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/70">
+              <div class="font-bold text-amber-800 mb-1.5 text-[17px]">✋ 손으로 만드는 · 감각 전환</div>
+              <ul class="space-y-1.5 text-ink list-disc list-inside">
+                <li>컬러링북 색칠하기, 간단한 캘리그라피</li>
+                <li>식물 물주기·베란다 텃밭 돌보기</li>
+                <li>간단한 요리·베이킹, 정리정돈 10분</li>
+              </ul>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+              <div class="font-bold text-slate-800 mb-1.5 text-[17px]">📝 정서 환기 · 기록 활동</div>
+              <ul class="space-y-1.5 text-ink list-disc list-inside">
+                <li>잠들기 전 '오늘 고마웠던 일 3가지' 적기</li>
+                <li>감정 쓰레기통 노트(머릿속 걱정 다 적고 덮기)</li>
+                <li>좋아하는 음악 3곡 온전히 감상하기</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- 하단 출처 표기 -->
+        <p class="text-[13px] text-slate-500 text-center pt-1 pb-2 leading-relaxed">
+          ※ 본 진단 결과는 의학적 진단을 대신할 수 없으며, 스트레스 자가관리를 위한 참고 자료입니다. (출처: 장세진, 1993, PWI-SF)
+        </p>
+
+      </div>
+      <!-- // PDF 캡처 영역 끝 -->
+
+      <!-- 액션 버튼 영역 (인쇄/PDF 시 숨김, 높이 56px 이상 & 글자 18px 볼드) -->
+      <div class="space-y-3 pt-2 no-print">
+        <button 
+          id="btn-download-pdf"
+          class="w-full min-h-[58px] py-4 rounded-2xl bg-sage-600 hover:bg-sage-700 active:scale-[0.99] text-white font-bold text-[18px] shadow-md shadow-sage-600/20 transition flex items-center justify-center gap-2"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+          PDF 결과지 다운로드 / 저장
+        </button>
+
+        <button 
+          id="btn-print-fallback"
+          class="w-full min-h-[56px] py-3.5 rounded-2xl bg-white hover:bg-slate-50 border-2 border-slate-200 text-ink font-bold text-[17px] transition flex items-center justify-center gap-2"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+          </svg>
+          브라우저 인쇄 / PDF로 저장하기
+        </button>
+
+        <button 
+          id="btn-restart"
+          class="w-full min-h-[56px] py-3.5 rounded-2xl bg-sage-100 hover:bg-sage-200 text-sage-700 font-bold text-[18px] transition"
+        >
+          다시 검사하기
+        </button>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script>
+    // 카카오톡 인앱 브라우저 감지 및 배너 표시
+    if (/KAKAOTALK/i.test(navigator.userAgent)) {
+      const kakaoBanner = document.getElementById('kakao-banner');
+      kakaoBanner.classList.remove('hidden');
+      document.getElementById('btn-close-kakao').addEventListener('click', () => {
+        kakaoBanner.classList.add('hidden');
+      });
+    }
+
+    // =====================================
+    // 1. PWI-SF 18개 문항 및 채점 데이터
+    // reverse: true => 역채점(*) 문항 (3, 2, 1, 0점)
+    // reverse: false => 일반 문항 (0, 1, 2, 3점)
+    // =====================================
+    const QUESTIONS = [
+      { id: 1,  text: "현재 매우 편안하며 건강하다고 느낀다.", reverse: false },
+      { id: 2,  text: "잠자고 난 후에도 개운한 감이 없다.", reverse: true },
+      { id: 3,  text: "매우 피곤하고 지쳐 있어 먹는 것조차도 힘들다고 느껴진다.", reverse: true },
+      { id: 4,  text: "근심 걱정 때문에 편안하게 잠을 자지 못한다.", reverse: true },
+      { id: 5,  text: "정신이 맑고 깨끗하다고 느낀다.", reverse: false },
+      { id: 6,  text: "기력(원기)이 왕성함을 느낀다.", reverse: false },
+      { id: 7,  text: "밤이면 심란해지거나 불안해진다.", reverse: true },
+      { id: 8,  text: "대다수의 사람들과 마찬가지로 나 자신을 잘 관리하고 있다고 생각한다.", reverse: false },
+      { id: 9,  text: "전체적으로 현재 내가 하고 있는 일은 잘 되어가고 있다고 느낀다.", reverse: false },
+      { id: 10, text: "내가 행한 일의 방법이나 절차에 만족한다.", reverse: false },
+      { id: 11, text: "어떤 일에 바로 착수(시작)할 수 있다.", reverse: false },
+      { id: 12, text: "정상적인 일상생활을 즐길 수 있다.", reverse: false },
+      { id: 13, text: "안절부절못하거나 성질이 심술궂게 되어진다.", reverse: true },
+      { id: 14, text: "나에게 닥친 문제를 해결해나갈 수 있다.", reverse: false },
+      { id: 15, text: "불행하고 우울함을 느낀다.", reverse: true },
+      { id: 16, text: "나 자신에 대한 신뢰감이 없어지고 있다.", reverse: true },
+      { id: 17, text: "모든 것을 고려해볼 때 행복감을 느낀다.", reverse: false },
+      { id: 18, text: "삶을 살아갈 만한 가치가 있다고 느낀다.", reverse: false }
+    ];
+
+    const OPTIONS_LABELS = [
+      "매우 그렇다",
+      "대부분 그렇다",
+      "약간 그렇다",
+      "전혀 그렇지 않다"
+    ];
+
+    // 상태 관리
+    let currentIndex = 0;
+    let answers = new Array(QUESTIONS.length).fill(null); // 0, 1, 2, 3 (선택지 인덱스)
+    let isTransitioning = false;
+
+    // 날짜 초기화
+    const today = new Date();
+    const formattedDate = `${today.getFullYear()}. ${String(today.getMonth() + 1).padStart(2, '0')}. ${String(today.getDate()).padStart(2, '0')}`;
+    document.getElementById('header-date').textContent = formattedDate;
+    document.getElementById('intro-date').textContent = formattedDate;
+
+    // DOM 요소 참조
+    const screenIntro = document.getElementById('screen-intro');
+    const screenPassword = document.getElementById('screen-password');
+    const screenQuiz = document.getElementById('screen-quiz');
+    const screenResult = document.getElementById('screen-result');
+    const userNameInput = document.getElementById('user-name');
+    const passwordCard = document.getElementById('password-card');
+    const passwordInput = document.getElementById('password-input');
+    const passwordError = document.getElementById('password-error');
+    const btnTogglePassword = document.getElementById('btn-toggle-password');
+    const iconEyeOpen = document.getElementById('icon-eye-open');
+    const iconEyeClosed = document.getElementById('icon-eye-closed');
+    const questionCard = document.getElementById('question-card');
+    const optionsContainer = document.getElementById('options-container');
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNextManual = document.getElementById('btn-next-manual');
+
+    // 접근 비밀번호 설정
+    const ACCESS_PASSWORD = '1004';
+
+    // =====================================
+    // 2. 화면 전환 및 비밀번호 인증
+    // =====================================
+    document.getElementById('btn-start').addEventListener('click', () => {
+      screenIntro.classList.add('hidden');
+      screenPassword.classList.remove('hidden');
+      passwordInput.value = '';
+      passwordInput.type = 'password';
+      iconEyeOpen.classList.remove('hidden');
+      iconEyeClosed.classList.add('hidden');
+      passwordError.classList.add('hidden');
+      setTimeout(() => passwordInput.focus(), 150);
+    });
+
+    // 비밀번호 보기/숨기기 토글
+    btnTogglePassword.addEventListener('click', () => {
+      const isPassword = passwordInput.type === 'password';
+      passwordInput.type = isPassword ? 'text' : 'password';
+      iconEyeOpen.classList.toggle('hidden', isPassword);
+      iconEyeClosed.classList.toggle('hidden', !isPassword);
+      passwordInput.focus();
+    });
+
+    // 비밀번호 확인 로직
+    function verifyPassword() {
+      const entered = passwordInput.value.trim();
+      if (entered === ACCESS_PASSWORD) {
+        passwordError.classList.add('hidden');
+        screenPassword.classList.add('hidden');
+        screenQuiz.classList.remove('hidden');
+        renderQuestion('next');
+      } else {
+        passwordError.classList.remove('hidden');
+        passwordCard.classList.remove('shake');
+        void passwordCard.offsetWidth; // reflow로 애니메이션 재시작
+        passwordCard.classList.add('shake');
+        passwordInput.value = '';
+        passwordInput.focus();
+      }
+    }
+
+    document.getElementById('btn-password-submit').addEventListener('click', verifyPassword);
+
+    passwordInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        verifyPassword();
+      }
+    });
+
+    passwordInput.addEventListener('input', () => {
+      if (!passwordError.classList.contains('hidden')) {
+        passwordError.classList.add('hidden');
+      }
+    });
+
+    document.getElementById('btn-password-back').addEventListener('click', () => {
+      screenPassword.classList.add('hidden');
+      screenIntro.classList.remove('hidden');
+    });
+
+    function renderQuestion(direction = 'next') {
+      const q = QUESTIONS[currentIndex];
+      const total = QUESTIONS.length;
+      const progressPct = ((currentIndex + 1) / total) * 100;
+
+      // 진행률 업데이트
+      document.getElementById('quiz-progress-text').textContent = `${currentIndex + 1} / ${total}`;
+      document.getElementById('quiz-progress-bar').style.width = `${progressPct}%`;
+      document.getElementById('quiz-footer-status').textContent = `${currentIndex + 1} / ${total} 문항`;
+
+      // 문항 내용 업데이트
+      document.getElementById('question-number-badge').textContent = `Q${q.id}`;
+      document.getElementById('question-text').textContent = q.text;
+
+      // 애니메이션 재적용
+      questionCard.classList.remove('slide-next', 'slide-prev');
+      void questionCard.offsetWidth; // reflow
+      questionCard.classList.add(direction === 'prev' ? 'slide-prev' : 'slide-next');
+
+      // 선택지 생성 (최소 높이 66px, 글자 19.5px 볼드)
+      optionsContainer.innerHTML = '';
+      OPTIONS_LABELS.forEach((label, idx) => {
+        const isSelected = answers[currentIndex] === idx;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `option-card w-full min-h-[66px] px-5 py-4 rounded-2xl border-2 text-left flex items-center justify-between font-bold text-[19.5px] leading-snug ${
+          isSelected
+            ? 'border-sage-600 bg-sage-50 text-sage-700'
+            : 'border-slate-200 bg-slate-50/70 text-ink hover:border-sage-300 hover:bg-sage-50/40'
+        }`;
+        btn.innerHTML = `
+          <span>${label}</span>
+          <span class="w-7 h-7 rounded-full border-2 flex items-center justify-center shrink-0 transition ${
+            isSelected ? 'border-sage-600 bg-sage-600 text-white' : 'border-slate-300 bg-white'
+          }">
+            ${isSelected ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+          </span>
+        `;
+        btn.addEventListener('click', () => handleSelectOption(idx));
+        optionsContainer.appendChild(btn);
+      });
+
+      // 이전/다음 버튼 상태
+      btnPrev.disabled = currentIndex === 0;
+      if (answers[currentIndex] !== null && currentIndex < total - 1) {
+        btnNextManual.classList.remove('opacity-0', 'pointer-events-none');
+      } else {
+        btnNextManual.classList.add('opacity-0', 'pointer-events-none');
+      }
+    }
+
+    function handleSelectOption(optionIndex) {
+      if (isTransitioning) return;
+      answers[currentIndex] = optionIndex;
+
+      // 즉시 선택 피드백 표시
+      const buttons = optionsContainer.querySelectorAll('button');
+      buttons.forEach((btn, idx) => {
+        const iconWrap = btn.querySelector('span:last-child');
+        if (idx === optionIndex) {
+          btn.className = 'option-card w-full min-h-[66px] px-5 py-4 rounded-2xl border-2 text-left flex items-center justify-between font-bold text-[19.5px] leading-snug border-sage-600 bg-sage-50 text-sage-700';
+          iconWrap.className = 'w-7 h-7 rounded-full border-2 flex items-center justify-center shrink-0 transition border-sage-600 bg-sage-600 text-white';
+          iconWrap.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>';
+        } else {
+          btn.className = 'option-card w-full min-h-[66px] px-5 py-4 rounded-2xl border-2 text-left flex items-center justify-between font-bold text-[19.5px] leading-snug border-slate-100 bg-slate-50/50 text-slate-400';
+          iconWrap.className = 'w-7 h-7 rounded-full border-2 flex items-center justify-center shrink-0 transition border-slate-200 bg-white';
+          iconWrap.innerHTML = '';
+        }
+      });
+
+      // 부드럽게 다음 문항 또는 결과 화면으로 이동
+      isTransitioning = true;
+      setTimeout(() => {
+        if (currentIndex < QUESTIONS.length - 1) {
+          currentIndex++;
+          renderQuestion('next');
+        } else {
+          showResults();
+        }
+        isTransitioning = false;
+      }, 240);
+    }
+
+    btnPrev.addEventListener('click', () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion('prev');
+      }
+    });
+
+    btnNextManual.addEventListener('click', () => {
+      if (currentIndex < QUESTIONS.length - 1 && answers[currentIndex] !== null) {
+        currentIndex++;
+        renderQuestion('next');
+      }
+    });
+
+    // =====================================
+    // 3. 점수 계산 및 결과 화면 렌더링
+    // =====================================
+    function showResults() {
+      screenQuiz.classList.add('hidden');
+      screenResult.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      // 이름 및 날짜
+      const userName = userNameInput.value.trim() || '교육생';
+      document.getElementById('res-user-name').textContent = userName;
+      document.getElementById('res-date').textContent = formattedDate;
+
+      // 채점 로직
+      let totalScore = 0;
+      let negScore = 0; // 역채점 문항 합계 (0~21)
+      let posScore = 0; // 일반 문항 합계 (0~33)
+
+      QUESTIONS.forEach((q, idx) => {
+        const chosen = answers[idx] ?? 0;
+        const point = q.reverse ? (3 - chosen) : chosen;
+        totalScore += point;
+        if (q.reverse) {
+          negScore += point;
+        } else {
+          posScore += point;
+        }
+      });
+
+      // 총점 표시 & 마커 위치 계산 (0~54점 -> 0~100%)
+      document.getElementById('res-total-score').textContent = totalScore;
+      const markerPercent = Math.min(100, Math.max(0, (totalScore / 54) * 100));
+      setTimeout(() => {
+        document.getElementById('score-marker').style.left = `calc(${markerPercent}% - 2px)`;
+      }, 150);
+
+      // 세부 점수 표시
+      document.getElementById('sub-neg-score').textContent = negScore;
+      document.getElementById('sub-pos-score').textContent = posScore;
+      setTimeout(() => {
+        document.getElementById('sub-neg-bar').style.width = `${(negScore / 21) * 100}%`;
+        document.getElementById('sub-pos-bar').style.width = `${(posScore / 33) * 100}%`;
+      }, 200);
+
+      // 진단 구간 판별 및 맞춤조언 주입
+      const badgeEl = document.getElementById('res-badge');
+      const summaryEl = document.getElementById('res-summary-line');
+      const levelTagEl = document.getElementById('advice-level-tag');
+      const adviceListEl = document.getElementById('custom-advice-list');
+
+      let adviceItems = [];
+
+      if (totalScore <= 8) {
+        // 건강군 (0~8점)
+        badgeEl.className = 'inline-flex items-center gap-2 px-5 py-2 rounded-full text-[20px] font-extrabold mb-3.5 bg-emerald-100 text-emerald-800';
+        badgeEl.innerHTML = '<span>●</span> 건강군 (안정 수준)';
+        summaryEl.textContent = '현재 신체적·심리적 균형을 매우 잘 유지하고 계십니다. 지금의 건강한 리듬과 회복 습관을 꾸준히 이어가세요.';
+        levelTagEl.className = 'text-[14px] font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 shrink-0';
+        levelTagEl.textContent = '건강군 맞춤';
+        adviceItems = [
+          '<strong>현재의 강점 기록하기:</strong> 스트레스가 낮을 때 어떤 생활 습관(수면, 산책, 대화 등)이 나를 지켜주는지 메모해 두면 나중에 바빠졌을 때 큰 힘이 됩니다.',
+          '<strong>예방적 휴식 예약하기:</strong> 컨디션이 좋을 때 미리 일주일에 한 번 온전히 나를 위한 회복 시간을 캘린더에 고정해 보세요.',
+          '<strong>긍정적 에너지 확장하기:</strong> 지금의 안정감을 바탕으로 새로운 소소한 취미나 가벼운 목표에 도전해 삶의 만족도를 더욱 높여보세요.'
+        ];
+      } else if (totalScore <= 26) {
+        // 잠재적 스트레스군 (9~26점)
+        badgeEl.className = 'inline-flex items-center gap-2 px-5 py-2 rounded-full text-[20px] font-extrabold mb-3.5 bg-amber-100 text-amber-800';
+        badgeEl.innerHTML = '<span>●</span> 잠재적 스트레스군 (주의 단계)';
+        summaryEl.textContent = '일상에서 어느 정도의 스트레스 신호가 누적되고 있습니다. 더 큰 피로로 이어지기 전에 가벼운 회복 루틴을 시작해 보세요.';
+        levelTagEl.className = 'text-[14px] font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800 shrink-0';
+        levelTagEl.textContent = '잠재적 맞춤';
+        adviceItems = [
+          '<strong>하루 중 ‘미니 브레이크’ 넣기:</strong> 50분 집중 후 5분은 자리에서 일어나 먼 곳을 바라보고 기지개를 켜며 긴장을 수시로 풀어주세요.',
+          '<strong>스트레스 유발 요인 1가지 줄이기:</strong> 요즘 나를 가장 지치게 하는 일·관계·습관 중 이번 주에 부담을 20%만 덜어낼 수 있는 방법을 찾아보세요.',
+          '<strong>수면 전 디지털 디톡스:</strong> 잠들기 30~60분 전에는 업무 메시지나 SNS를 잠시 내려두고, 따뜻한 물로 씻거나 잔잔한 음악을 들으며 하루를 마무리해 보세요.',
+          '<strong>신체 신호 체크하기:</strong> 어깨 뭉침, 소화불량, 수면의 질 저하가 반복된다면 마음이 보내는 휴식 신호로 받아들이고 일찍 쉬는 날을 만들어 주세요.'
+        ];
+      } else {
+        // 고위험군 (27~54점)
+        badgeEl.className = 'inline-flex items-center gap-2 px-5 py-2 rounded-full text-[20px] font-extrabold mb-3.5 bg-rose-100 text-rose-800';
+        badgeEl.innerHTML = '<span>●</span> 고위험군 (집중 관리 필요)';
+        summaryEl.textContent = '현재 마음과 몸의 에너지가 많이 소진된 상태일 수 있습니다. 혼자 버티지 마시고 충분한 휴식과 전문가의 도움을 적극 권장합니다.';
+        levelTagEl.className = 'text-[14px] font-bold px-3 py-1 rounded-full bg-rose-100 text-rose-800 shrink-0';
+        levelTagEl.textContent = '고위험군 맞춤';
+        adviceItems = [
+          '<strong>즉시 ‘멈춤’과 휴식 우선순위 두기:</strong> 지금 당장 꼭 해야 하는 일이 아니라면 미루거나 주변에 도움을 요청하세요. 완벽하게 해내기보다 내 에너지를 지키는 것이 먼저입니다.',
+          '<strong>수면과 식사 기본기 회복:</strong> 지칠수록 끼니를 거르거나 밤이 늦어지기 쉽습니다. 규칙적으로 따뜻한 식사를 하고, 잠이 오지 않아도 눈을 감고 몸을 쉬게 해 주세요.',
+          '<strong>전문가 상담·지원 자원 활용하기:</strong> 2주 이상 우울감, 불안, 불면이 계속된다면 심리상담센터, 사내/교육기관 EAP, 또는 정신건강의학과 전문의와 상담해 보는 것이 가장 빠르고 안전한 회복 방법입니다.',
+          '<strong>자신에게 따뜻한 말 건네기:</strong> “내가 부족해서 그래”라는 자책 대신 “지금 정말 힘든 시간을 잘 버텨내고 있구나”라고 스스로를 다독여 주세요.'
+        ];
+      }
+
+      adviceListEl.innerHTML = adviceItems.map(item => `
+        <li class="flex items-start gap-3 p-4 rounded-2xl bg-warmbg border border-sage-100">
+          <span class="mt-2 w-2 h-2 rounded-full bg-sage-600 shrink-0"></span>
+          <span>${item}</span>
+        </li>
+      `).join('');
+    }
+
+    // =====================================
+    // 4. PDF 다운로드 & 인쇄 & 다시하기
+    // =====================================
+    document.getElementById('btn-download-pdf').addEventListener('click', () => {
+      const btn = document.getElementById('btn-download-pdf');
+      const originalText = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `
+        <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+        </svg>
+        PDF 생성 중...
+      `;
+
+      const element = document.getElementById('pdf-report-area');
+      const userName = (userNameInput.value.trim() || '교육생').replace(/[^a-zA-Z0-9가-힣_-]/g, '');
+      const fileDate = `${today.getFullYear()}${String(today.getMonth() + 1).padStart(2, '0')}${String(today.getDate()).padStart(2, '0')}`;
+
+      // 원본 화면이 흔들리거나 잘리지 않도록 좌측 상단(0,0) 기준 임시 복제본 생성
+      const cloneWrapper = document.createElement('div');
+      cloneWrapper.style.position = 'fixed';
+      cloneWrapper.style.top = '0';
+      cloneWrapper.style.left = '0';
+      cloneWrapper.style.width = '680px';
+      cloneWrapper.style.background = '#ffffff';
+      cloneWrapper.style.zIndex = '-9999';
+      cloneWrapper.style.padding = '0';
+      cloneWrapper.style.margin = '0';
+
+      const clonedElement = element.cloneNode(true);
+      clonedElement.classList.add('pdf-capturing');
+      cloneWrapper.appendChild(clonedElement);
+      document.body.appendChild(cloneWrapper);
+
+      const cleanup = () => {
+        if (cloneWrapper.parentNode) {
+          cloneWrapper.parentNode.removeChild(cloneWrapper);
+        }
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+      };
+
+      const opt = {
+        margin: [10, 10, 10, 10],
+        filename: `PWI-SF_스트레스진단결과_${userName}_${fileDate}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: '#ffffff',
+          x: 0,
+          y: 0,
+          scrollX: 0,
+          scrollY: 0,
+          width: 680,
+          windowWidth: 680
+        },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+      };
+
+      if (typeof html2pdf !== 'undefined') {
+        setTimeout(() => {
+          html2pdf().set(opt).from(clonedElement).save().then(() => {
+            cleanup();
+          }).catch(() => {
+            cleanup();
+            window.print();
+          });
+        }, 120);
+      } else {
+        cleanup();
+        window.print();
+      }
+    });
+
+    document.getElementById('btn-print-fallback').addEventListener('click', () => {
+      window.print();
+    });
+
+    document.getElementById('btn-restart').addEventListener('click', () => {
+      currentIndex = 0;
+      answers = new Array(QUESTIONS.length).fill(null);
+      screenResult.classList.add('hidden');
+      screenIntro.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  </script>
+</body>
+</html>
